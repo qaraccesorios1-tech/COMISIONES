@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QAR — Mi Semana</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0A0612;--bg2:#120920;--card:#1A0F2E;--card2:#221440;
+    --lila:#8B5CF6;--lila2:#6D3FD0;--lila-lt:#A78BFA;
+    --gold:#C9A84C;--goldd:#F5D770;--green:#34D399;--green2:#059669;
+    --white:#F5F0FF;--cream:#E9DFFF;--muted:#9D8AC0;--border:rgba(139,92,246,0.2);
+    --bronze:#CD7F32;--silver:#C0C0C0;--oro:#FFD700;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;padding:20px 16px 80px;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(139,92,246,0.2) 0%,transparent 60%),radial-gradient(ellipse at 20% 100%,rgba(201,168,76,0.1) 0%,transparent 50%);pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;}
+
+  /* HEADER */
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+  .logo{font-family:'DM Serif Display',serif;font-size:28px;background:linear-gradient(135deg,var(--lila-lt),var(--goldd));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .semana-badge{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:20px;}
+
+  /* NOMBRE */
+  .nombre-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .nombre-card input{background:transparent;border:none;color:var(--white);font-family:'DM Sans',sans-serif;font-size:18px;font-weight:600;outline:none;flex:1;}
+  .nombre-card input::placeholder{color:var(--muted);}
+  .nombre-icon{font-size:24px;}
+
+  /* NIVEL CARD */
+  .nivel-card{border-radius:12px;padding:20px;margin-bottom:16px;text-align:center;position:relative;overflow:hidden;transition:all 0.5s;}
+  .nivel-card.sin-nivel{background:linear-gradient(135deg,#1A0F2E,#120920);border:1px solid var(--border);}
+  .nivel-card.bronce{background:linear-gradient(135deg,#2A1A0A,#3D2510);border:2px solid var(--bronze);}
+  .nivel-card.plata{background:linear-gradient(135deg,#1A1A2A,#252535);border:2px solid var(--silver);}
+  .nivel-card.oro{background:linear-gradient(135deg,#2A2000,#3D3000);border:2px solid var(--oro);}
+  .nivel-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .sin-nivel::before{background:var(--border);}
+  .bronce::before{background:linear-gradient(90deg,transparent,var(--bronze),transparent);}
+  .plata::before{background:linear-gradient(90deg,transparent,var(--silver),transparent);}
+  .oro::before{background:linear-gradient(90deg,transparent,var(--oro),transparent);}
+
+  .nivel-emoji{font-size:40px;margin-bottom:8px;}
+  .nivel-nombre{font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:4px;}
+  .sin-nivel .nivel-nombre{color:var(--muted);}
+  .bronce .nivel-nombre{color:var(--bronze);}
+  .plata .nivel-nombre{color:var(--silver);}
+  .oro .nivel-nombre{color:var(--oro);}
+  .nivel-pct{font-size:14px;color:var(--muted);margin-bottom:12px;}
+  .nivel-comision{font-family:'DM Serif Display',serif;font-size:42px;color:var(--green);filter:drop-shadow(0 0 16px rgba(52,211,153,0.4));}
+  .nivel-comision-label{font-size:11px;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+
+  /* BARRA DE PROGRESO */
+  .progress-section{margin-bottom:16px;}
+  .progress-header{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .progress-track{height:10px;background:var(--card2);border-radius:10px;overflow:hidden;position:relative;}
+  .progress-fill{height:100%;border-radius:10px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+  .fill-sin{background:var(--border);}
+  .fill-bronce{background:linear-gradient(90deg,var(--bronze),#E8963A);}
+  .fill-plata{background:linear-gradient(90deg,var(--silver),#E0E0E0);}
+  .fill-oro{background:linear-gradient(90deg,var(--oro),#FFE44D);}
+  .progress-markers{display:flex;justify-content:space-between;margin-top:6px;font-size:9px;color:var(--muted);}
+
+  /* TOTAL GRANDE */
+  .total-hero{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;}
+  .total-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .total-amount{font-family:'DM Serif Display',serif;font-size:clamp(44px,12vw,64px);color:var(--goldd);line-height:1;filter:drop-shadow(0 0 20px rgba(245,215,112,0.3));}
+  .total-sub{font-size:12px;color:var(--muted);margin-top:6px;}
+  .falta-badge{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;}
+  .falta-lila{background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);color:var(--lila-lt);}
+  .falta-green{background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);color:var(--green);}
+
+  /* DIAS */
+  .dias-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--lila-lt);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .dias-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .dias-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px;}
+  .dia-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 6px;text-align:center;}
+  .dia-card.activo{border-color:var(--lila);background:rgba(139,92,246,0.08);}
+  .dia-nombre{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  .dia-input{width:100%;background:transparent;border:none;color:var(--goldd);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;outline:none;text-align:center;}
+  .dia-input::placeholder{color:rgba(157,138,192,0.3);font-size:11px;}
+  .dia-total{font-size:9px;color:var(--green);margin-top:3px;}
+
+  /* PREMIOS */
+  .premios-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
+  .premio-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;position:relative;overflow:hidden;}
+  .premio-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .pc-reina::before{background:var(--gold);}
+  .pc-record::before{background:var(--lila);}
+  .pc-ticket::before{background:var(--green);}
+  .premio-icon{font-size:20px;margin-bottom:4px;}
+  .premio-nombre{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .premio-monto{font-family:'DM Serif Display',serif;font-size:18px;}
+  .pc-reina .premio-monto{color:var(--goldd);}
+  .pc-record .premio-monto{color:var(--lila-lt);}
+  .pc-ticket .premio-monto{color:var(--green);}
+  .premio-sub{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.3;}
+
+  /* MOTIVACION */
+  .mot-card{background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(201,168,76,0.05));border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;text-align:center;}
+  .mot-text{font-size:14px;color:var(--cream);line-height:1.6;font-style:italic;}
+  .mot-firma{font-size:11px;color:var(--muted);margin-top:8px;}
+
+  /* RESET */
+  .premio-card.activo-reina{border-color:var(--gold)!important;background:rgba(201,168,76,0.15)!important;}
+  .premio-card.activo-record{border-color:var(--lila)!important;background:rgba(139,92,246,0.15)!important;}
+  .premio-card.activo-ticket{border-color:var(--green)!important;background:rgba(52,211,153,0.15)!important;}
+
+  .btn-reset-semana{width:100%;padding:12px;background:transparent;border:1px solid rgba(248,113,113,0.3);border-radius:8px;color:rgba(248,113,113,0.7);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;margin-top:8px;}
+  .btn-reset-semana:hover{border-color:#F87171;color:#F87171;}
+
+  /* ANIMACION CELEBRACION */
+  @keyframes celebrar{0%{transform:scale(1);}50%{transform:scale(1.05);}100%{transform:scale(1);}}
+  .celebrar{animation:celebrar 0.5s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <div class="logo">QAR</div>
+    <div class="semana-badge" id="semana-label">Semana actual</div>
+  </div>
+
+  <!-- NOMBRE -->
+  <div class="nombre-card">
+    <div class="nombre-icon">👩</div>
+    <input type="text" id="nombre" placeholder="Tu nombre..." oninput="guardar()">
+  </div>
+
+  <!-- NIVEL ACTUAL -->
+  <div class="nivel-card sin-nivel" id="nivel-card">
+    <div class="nivel-emoji" id="nivel-emoji">⭐</div>
+    <div class="nivel-nombre" id="nivel-nombre">Sin nivel aún</div>
+    <div class="nivel-pct" id="nivel-pct">Llega a $13,000 para activar comisión</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%">
+      <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:10px;">
+        <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Comisión</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--green)" id="display-comision">$0</div>
+      </div>
+      <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:10px;">
+        <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Sueldo Base</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--goldd)">$1,500</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:8px;width:100%">
+      <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:4px">Total que recibes esta semana</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:32px;color:var(--green);filter:drop-shadow(0 0 12px rgba(52,211,153,0.4))" id="nivel-comision">$1,500</div>
+    </div>
+  </div>
+
+  <!-- BARRA PROGRESO -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span id="prog-actual">$0</span>
+      <span id="prog-meta">Meta: $13,000</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill fill-sin" id="prog-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-markers">
+      <span>$0</span>
+      <span style="color:var(--bronze)">$13K Bronce</span>
+      <span style="color:var(--silver)">$19K Plata</span>
+      <span style="color:var(--oro)">$25K Oro</span>
+    </div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="total-hero">
+    <div class="total-label">Total vendido esta semana</div>
+    <div class="total-amount" id="total-display">$0</div>
+    <div class="total-sub">Jueves a Domingo</div>
+    <div class="falta-badge falta-lila" id="falta-badge">Ingresa tus ventas del día</div>
+  </div>
+
+  <!-- DIAS -->
+  <div class="dias-title">Mis ventas por día</div>
+  <div class="dias-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="dia-card" id="dc-jue">
+      <div class="dia-nombre">Jue</div>
+      <input type="number" class="dia-input" id="d-jue" placeholder="$0" oninput="calcular()">
+      <div class="dia-total" id="dt-jue"></div>
+    </div>
+    <div class="dia-card" id="dc-vie">
+      <div class="dia-nombre">Vie</div>
+      <input type="number" class="dia-input" id="d-vie" placeholder="$0" oninput="calcular()">
+      <div class="dia-total" id="dt-vie"></div>
+    </div>
+    <div class="dia-card" id="dc-sab">
+      <div class="dia-nombre">Sáb</div>
+      <input type="number" class="dia-input" id="d-sab" placeholder="$0" oninput="calcular()">
+      <div class="dia-total" id="dt-sab"></div>
+    </div>
+    <div class="dia-card" id="dc-dom">
+      <div class="dia-nombre">Dom</div>
+      <input type="number" class="dia-input" id="d-dom" placeholder="$0" oninput="calcular()">
+      <div class="dia-total" id="dt-dom"></div>
+    </div>
+  </div>
+
+  <!-- PREMIOS EXTRAS -->
+  <div class="dias-title">Premios extras</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;transition:all 0.3s" id="card-reina">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:24px">👑</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--goldd)">Reina de Ventas</div>
+          <div style="font-size:11px;color:var(--muted)">Mayor venta semanal del local</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--goldd)">+$300</span>
+        <button id="btn-reina" onclick="togglePremio('reina')" style="padding:6px 14px;border-radius:20px;border:1px solid var(--gold);background:transparent;color:var(--goldd);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;min-width:48px">No</button>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;transition:all 0.3s" id="card-record">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:24px">🏆</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--lila-lt)">Rompe tu Récord</div>
+          <div style="font-size:11px;color:var(--muted)">Supera tu mejor semana</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--lila-lt)">+$500</span>
+        <button id="btn-record" onclick="togglePremio('record')" style="padding:6px 14px;border-radius:20px;border:1px solid var(--lila);background:transparent;color:var(--lila-lt);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;min-width:48px">No</button>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;transition:all 0.3s" id="card-ticket">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:24px">💎</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--green)">Maestra del Ticket</div>
+          <div style="font-size:11px;color:var(--muted)">Promedio por clienta &gt;$900/mes</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--green)">+$1,000</span>
+        <button id="btn-ticket" onclick="togglePremio('ticket')" style="padding:6px 14px;border-radius:20px;border:1px solid var(--green2);background:transparent;color:var(--green);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;min-width:48px">No</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MOTIVACION -->
+  <div class="mot-card" id="mot-card">
+    <div class="mot-text" id="mot-text">"Cada venta que cierras hoy es un paso más cerca de tu meta. ¡Tú puedes!"</div>
+    <div class="mot-firma">— QAR Accesorios</div>
+  </div>
+
+  <button class="btn-reset-semana" onclick="resetSemana()">🔄 Nueva semana</button>
+
+</div>
+<script>
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-MX');}
+
+const FRASES = {
+  sin: [
+    '"Cada gran logro empieza con el primer paso. ¡Hoy es tu día!"',
+    '"El éxito no es suerte, es disciplina y actitud. ¡Vamos!"',
+    '"Tu mejor versión está esperando que tú la actives. ¡Tú puedes!"',
+  ],
+  camino: [
+    '"¡Vas muy bien! Sigue así y el Bronce es tuyo. ¡No pares!"',
+    '"Cada clienta que atiendes con amor regresa. ¡Sigue brillando!"',
+    '"Estás construyendo algo grande. ¡Un día a la vez!"',
+  ],
+  bronce: [
+    '"🥉 ¡BRONCE ACTIVADO! Tu esfuerzo tiene recompensa. ¡Ahora ve por la Plata!"',
+    '"¡Ya activaste tu comisión! Cada venta extra es dinero extra en tu bolsillo."',
+    '"¡Lo lograste! Y esto es solo el comienzo. ¡Plata te está esperando!"',
+  ],
+  plata: [
+    '"🥈 ¡PLATA! Eres una máquina de ventas. ¡El Oro está a tu alcance!"',
+    '"¡Increíble semana! Ya eres Plata — prueba que puedes llegar al Oro."',
+    '"¡Qué nivel! Tu trabajo duro se está convirtiendo en resultados reales."',
+  ],
+  oro: [
+    '"🥇 ¡ORO PURO! Eres la mejor versión de ti misma. ¡IMPARABLE!"',
+    '"¡10% de comisión! Esto es lo que pasa cuando das todo en la cancha."',
+    '"¡LEYENDA! Nivel Oro alcanzado. Disciplina + Constancia + Actitud = ¡TÚ!"',
+  ],
+};
+
+function getFrase(nivel){
+  const arr = FRASES[nivel] || FRASES.sin;
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function getDias(){
+  return ['jue','vie','sab','dom'].map(d=>parseFloat(document.getElementById('d-'+d).value)||0);
+}
+
+function calcular(){
+  const dias = getDias();
+  const total = dias.reduce((a,b)=>a+b,0);
+
+  // Mostrar subtotales
+  ['jue','vie','sab','dom'].forEach((d,i)=>{
+    const el = document.getElementById('dt-'+d);
+    el.textContent = dias[i]>0 ? fmt(dias[i]) : '';
+    document.getElementById('dc-'+d).className = 'dia-card' + (dias[i]>0?' activo':'');
+  });
+
+  // Total display
+  document.getElementById('total-display').textContent = fmt(total);
+
+  // Nivel y comision
+  let nivel='sin', emoji='⭐', nombreNivel='Sin nivel aún', pct=0, comision=0, claseCard='sin-nivel', claseFill='fill-sin';
+  let faltaText='', faltaClase='falta-lila';
+
+  if(total >= 25000){
+    nivel='oro'; emoji='🥇'; nombreNivel='NIVEL ORO'; pct=10; comision=total*0.10;
+    claseCard='oro'; claseFill='fill-oro';
+    faltaText='¡Nivel máximo! 🔥 '+fmt(comision)+' de comisión';
+    faltaClase='falta-green';
+  } else if(total >= 19000){
+    nivel='plata'; emoji='🥈'; nombreNivel='NIVEL PLATA'; pct=7; comision=total*0.07;
+    claseCard='plata'; claseFill='fill-plata';
+    const falta=25000-total;
+    faltaText='Te faltan '+fmt(falta)+' para ORO 🥇';
+    faltaClase='falta-lila';
+  } else if(total >= 13000){
+    nivel='bronce'; emoji='🥉'; nombreNivel='NIVEL BRONCE'; pct=5; comision=total*0.05;
+    claseCard='bronce'; claseFill='fill-bronce';
+    const falta=19000-total;
+    faltaText='Te faltan '+fmt(falta)+' para PLATA 🥈';
+    faltaClase='falta-lila';
+  } else {
+    const falta=13000-total;
+    faltaText = total>0 ? 'Te faltan '+fmt(falta)+' para activar comisión' : 'Ingresa tus ventas del día';
+    faltaClase='falta-lila';
+  }
+
+  // Update nivel card
+  const card = document.getElementById('nivel-card');
+  card.className = 'nivel-card '+claseCard;
+  document.getElementById('nivel-emoji').textContent = emoji;
+  document.getElementById('nivel-nombre').textContent = nombreNivel;
+  document.getElementById('nivel-pct').textContent = pct>0 ? pct+'% de comisión sobre tus ventas' : 'Llega a $13,000 para activar comisión';
+  document.getElementById('nivel-comision').textContent = fmt(comision);
+
+  // Progreso
+  const maxProg = 25000;
+  const progPct = Math.min(100, (total/maxProg)*100);
+  document.getElementById('prog-fill').className = 'progress-fill '+claseFill;
+  document.getElementById('prog-fill').style.width = progPct+'%';
+  document.getElementById('prog-actual').textContent = fmt(total);
+  const metaTexto = total<13000?'Meta: $13,000 Bronce':total<19000?'Meta: $19,000 Plata':total<25000?'Meta: $25,000 Oro':'¡Meta alcanzada!';
+  document.getElementById('prog-meta').textContent = metaTexto;
+
+  // Falta badge
+  document.getElementById('falta-badge').textContent = faltaText;
+  document.getElementById('falta-badge').className = 'falta-badge '+faltaClase;
+
+  // Frase motivacional
+  document.getElementById('mot-text').textContent = getFrase(total>=13000?nivel:total>0?'camino':'sin');
+
+  // Sueldo total
+  document.getElementById('display-comision').textContent = fmt(comision);
+  const extrasTotal = getPremiosTotal();
+  const totalSemana = comision + 1500 + extrasTotal;
+  document.getElementById('nivel-comision').textContent = fmt(totalSemana);
+  // Mostrar breakdown de extras si hay
+  const extrasEl = document.getElementById('extras-breakdown');
+  if(extrasEl){
+    if(extrasTotal>0){
+      extrasEl.style.display='block';
+      extrasEl.textContent = '+ '+fmt(extrasTotal)+' en premios extras';
+    } else {
+      extrasEl.style.display='none';
+    }
+  }
+
+  guardar();
+}
+
+function guardar(){
+  const data = {
+    nombre: document.getElementById('nombre').value,
+    jue: document.getElementById('d-jue').value,
+    vie: document.getElementById('d-vie').value,
+    sab: document.getElementById('d-sab').value,
+    dom: document.getElementById('d-dom').value,
+
+  };
+  localStorage.setItem('qar_comisiones', JSON.stringify(data));
+}
+
+const premios = {reina:false, record:false, ticket:false};
+const premioMonto = {reina:300, record:500, ticket:1000};
+
+function togglePremio(tipo){
+  premios[tipo] = !premios[tipo];
+  const btn = document.getElementById('btn-'+tipo);
+  const card = document.getElementById('card-'+tipo);
+  const colors = {reina:'rgba(201,168,76,0.15)', record:'rgba(139,92,246,0.15)', ticket:'rgba(52,211,153,0.15)'};
+  const borders = {reina:'var(--gold)', record:'var(--lila)', ticket:'var(--green2)'};
+  if(premios[tipo]){
+    btn.textContent = '✓ Sí';
+    btn.style.background = colors[tipo];
+    card.style.borderColor = borders[tipo];
+    card.style.background = colors[tipo];
+  } else {
+    btn.textContent = 'No';
+    btn.style.background = 'transparent';
+    card.style.borderColor = 'var(--border)';
+    card.style.background = 'var(--card)';
+  }
+  calcular();
+}
+
+function getPremiosTotal(){
+  return (premios.reina?300:0)+(premios.record?500:0)+(premios.ticket?1000:0);
+}
+
+function cargar(){
+  try {
+    const data = JSON.parse(localStorage.getItem('qar_comisiones')||'{}');
+    if(data.nombre) document.getElementById('nombre').value = data.nombre;
+    ['jue','vie','sab','dom','lun'].forEach(d=>{
+      if(data[d]) document.getElementById('d-'+d).value = data[d];
+    });
+    calcular();
+  } catch(e){}
+
+  // Semana actual
+  const hoy = new Date();
+  const opts = {day:'numeric',month:'long'};
+  document.getElementById('semana-label').textContent = 'Semana '+hoy.toLocaleDateString('es-MX',opts);
+}
+
+function resetSemana(){
+  if(!confirm('¿Iniciar nueva semana? Se borrarán las ventas actuales.')) return;
+  ['jue','vie','sab','dom'].forEach(d=>{ document.getElementById('d-'+d).value=''; });
+  localStorage.removeItem('qar_comisiones');
+  calcular();
+}
+
+cargar();
+</script>
+</body>
+</html>
